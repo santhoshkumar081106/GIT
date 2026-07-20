@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator Galaxy - History</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link">Home</a>
+      <a href="./calculator.html" class="nav-link">Calculator</a>
+      <a href="./history.html" class="nav-link is-active">History</a>
+      <a href="./converter.html" class="nav-link">Converter</a>
+      <a href="./tips.html" class="nav-link">Tips</a>
+      <a href="./about.html" class="nav-link">About this</a>
+      <a href="./contact.html" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>History</h1>
+      <p class="muted">Results are saved to <code>localStorage</code>. Loading is simulated asynchronously.</p>
+
+      <div class="history-toolbar">
+        <button class="btn-cal" id="exportBtn" type="button">Export JSON</button>
+        <button class="btn-cal btn-danger" id="clearBtn" type="button">Clear</button>
+      </div>
+
+      <div class="status-card" role="status" aria-live="polite">
+        <div class="status-title">Status</div>
+        <div class="status-body" id="historyStatus">Loading…</div>
+      </div>
+
+      <div id="historyList" class="history-list" aria-label="Saved calculations"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+    <span class="dot">•</span>
+    <span><a href="./calculator.html">Back to Calculator</a></span>
+  </footer>
+
+  <script src="./scripts/app.js"></script>
+  <script>
+    (function () {
+      const statusEl = document.getElementById('historyStatus');
+      const listEl = document.getElementById('historyList');
+      const exportBtn = document.getElementById('exportBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      function opLabel(op) {
+        switch (op) {
+          case '+': return '+';
+          case '-': return '−';
+          case '*': return '×';
+          case '/': return '÷';
+          case '%': return '%';
+          default: return op;
+        }
+      }
+
+      function render(list) {
+        if (!list.length) {
+          listEl.innerHTML = '<p class="muted">No calculations yet. Open the calculator and compute something.</p>';
+          return;
+        }
+
+        listEl.innerHTML = list
+          .map((it) => {
+            return `
+              <article class="history-item">
+                <div class="history-main">
+                  <div class="history-expr" title="Expression">
+                    <span class="mono">${it.a}</span>
+                    <span class="op">${opLabel(it.op)}</span>
+                    <span class="mono">${it.b}</span>
+                    <span class="equals">=</span>
+                    <span class="result">${it.result}</span>
+                  </div>
+                  <div class="history-time">${new Date(it.at).toLocaleString()}</div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      async function load() {
+        statusEl.textContent = 'Loading history…';
+        await app.sleep(450);
+        const list = app.getHistory();
+        statusEl.textContent = `Loaded ${list.length} item(s).`;
+        render(list);
+      }
+
+      exportBtn.addEventListener('click', () => {
+        const list = app.getHistory();
+        const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'calculator-history.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      clearBtn.addEventListener('click', async () => {
+        if (!confirm('Clear all history?')) return;
+        statusEl.textContent = 'Clearing…';
+        await app.sleep(250);
+        app.clearHistory();
+        render([]);
+        statusEl.textContent = 'History cleared.';
+      });
+
+      load();
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
+

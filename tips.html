@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator Galaxy - Tips</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link">Home</a>
+      <a href="./calculator.html" class="nav-link">Calculator</a>
+      <a href="./history.html" class="nav-link">History</a>
+      <a href="./converter.html" class="nav-link">Converter</a>
+      <a href="./tips.html" class="nav-link is-active">Tips</a>
+      <a href="./about.html" class="nav-link">About</a>
+      <a href="./contact.html" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>Tips</h1>
+      <ul class="bullets">
+        <li><strong>Keyboard:</strong> Numbers, <code>+ - * /</code>, <code>%</code>, <code>Backspace</code>, and <code>Enter</code>.</li>
+        <li><strong>Percent:</strong> Uses a simple calculator-friendly interpretation. If you’ve selected an operator, it uses the pending value.</li>
+        <li><strong>Square & √:</strong> Use the unary buttons for quick operations.</li>
+        <li><strong>History:</strong> Your results are stored locally so they stay after refresh.</li>
+      </ul>
+
+      <a class="btn" href="./calculator.html">Try the calculator →</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+

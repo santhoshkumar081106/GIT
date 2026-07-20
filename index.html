@@ -9,3 +9,118 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link is-active">Home</a>
+      <a href="./calculator.html" class="nav-link">Calculator</a>
+      <a href="./history.html" class="nav-link">History</a>
+      <a href="./converter.html" class="nav-link">Converter</a>
+      <a href="./tips.html" class="nav-link">Tips</a>
+      <a href="./about.html" class="nav-link">About</a>
+      <a href="./contact.html" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Welcome 👋</h1>
+        <p>
+          This is a clean, Git-friendly multi-page project that includes a feature-rich
+          calculator, async simulated loading, autosaved history, keyboard support,
+          and a few extra pages.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="./calculator.html">Open Calculator</a>
+          <a class="btn btn-secondary" href="./history.html">View History</a>
+        </div>
+        <div class="status-card" role="status" aria-live="polite">
+          <div class="status-title">Current session</div>
+          <div class="status-body" id="sessionStatus">Loading status…</div>
+        </div>
+      </div>
+
+      <div class="hero-media" aria-hidden="true">
+        <img class="hero-image" src="https://picsum.photos/seed/calculator-galaxy/800/560" alt="" />
+        <div class="image-badge">Async Ready</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Calculator features</h2>
+        <ul>
+          <li>Basic ops: + − × ÷</li>
+          <li>Percent (%)</li>
+          <li>Square (x²)</li>
+          <li>Square root (√)</li>
+          <li>Backspace + clear</li>
+          <li>Keyboard input</li>
+        </ul>
+        <a class="link" href="./calculator.html">Try it →</a>
+      </article>
+
+      <article class="card">
+        <h2>History (autosaved)</h2>
+        <p>
+          Every calculation is stored in <code>localStorage</code>. The History page
+          loads asynchronously (simulated delay) and supports export + clear.
+        </p>
+        <a class="link" href="./history.html">Go to History →</a>
+      </article>
+
+      <article class="card">
+        <h2>Extra pages</h2>
+        <p>
+          Converter, Tips, About, and an async Contact form.
+        </p>
+        <div class="row-links">
+          <a class="link" href="./converter.html">Converter</a>
+          <a class="link" href="./tips.html">Tips</a>
+          <a class="link" href="./contact.html">Contact</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+    <span class="dot">•</span>
+    <span>Open <a href="./calculator.html">Calculator</a> to start practicing Git commits.</span>
+  </footer>
+
+  <script src="./scripts/app.js"></script>
+  <script>
+    // Page-specific home async status.
+    (async () => {
+      const el = document.getElementById('sessionStatus');
+      el.textContent = 'Checking local storage…';
+      await app.sleep(350);
+
+      const now = new Date();
+      const last = app.readJSON('calc:lastRun') || null;
+      app.writeJSON('calc:lastRun', { at: now.toISOString() });
+
+      if (!last) {
+        el.textContent = `First visit in this browser. Ready to calculate! (${now.toLocaleString()})`;
+      } else {
+        const t = new Date(last.at);
+        el.textContent = `Last active: ${t.toLocaleString()} • Current: ${now.toLocaleString()}`;
+      }
+    })().catch(() => {
+      document.getElementById('sessionStatus').textContent = 'Status failed to load.';
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+

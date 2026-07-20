@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator Galaxy - Contact</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link">Home</a>
+      <a href="./calculator.html" class="nav-link">Calculator</a>
+      <a href="./history.html" class="nav-link">History</a>
+      <a href="./converter.html" class="nav-link">Converter</a>
+      <a href="./tips.html" class="nav-link">Tips</a>
+      <a href="./about.html" class="nav-link">About</a>
+      <a href="./contact.html" class="nav-link is-active">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>Contact</h1>
+      <p class="muted">Simulated async submit to show loading behavior.</p>
+
+      <form id="contactForm" class="form-grid" autocomplete="on">
+        <label>
+          Name
+          <input type="text" name="name" required placeholder="Your name" />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required placeholder="you@example.com" />
+        </label>
+        <label class="full">
+          Message
+          <textarea name="message" rows="5" required placeholder="Write a message…"></textarea>
+        </label>
+        <button class="btn-cal btn-op" type="submit">Send (async)</button>
+      </form>
+
+      <div class="status-card" role="status" aria-live="polite" style="margin-top: 14px;">
+        <div class="status-title">Submission</div>
+        <div class="status-body" id="submitStatus">Idle</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+  </footer>
+
+  <script src="./scripts/app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('contactForm');
+      const status = document.getElementById('submitStatus');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        status.textContent = 'Sending…';
+
+        await app.sleep(700);
+
+        status.textContent = 'Message sent! (Simulated)';
+        form.reset();
+      });
+
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
+
