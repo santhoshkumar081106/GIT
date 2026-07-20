@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator Galaxy - Converter</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link">Home</a>
+      <a href="./calculator.html" class="nav-link">Calculator</a>
+      <a href="./history.html" class="nav-link">History</a>
+      <a href="./converter.html" class="nav-link is-active">Converter</a>
+      <a href="./tips.html" class="nav-link">Tips</a>
+      <a href="./about.html" class="nav-link">About</a>
+      <a href="./contact.html" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>Converter</h1>
+      <p class="muted">Simple unit conversion tool (extra page).</p>
+
+      <form class="form-grid" onsubmit="return false">
+        <label>
+          Value
+          <input id="value" type="number" step="any" value="1" />
+        </label>
+
+        <label>
+          From
+          <select id="from">
+            <option value="c">Celsius (°C)</option>
+            <option value="f">Fahrenheit (°F)</option>
+          </select>
+        </label>
+
+        <label>
+          To
+          <select id="to">
+            <option value="f">Fahrenheit (°F)</option>
+            <option value="c">Celsius (°C)</option>
+          </select>
+        </label>
+
+        <button class="btn-cal btn-op" type="button" id="convertBtn">Convert</button>
+      </form>
+
+      <div class="result-box" aria-live="polite">
+        <div class="muted">Result</div>
+        <div class="result-big" id="result">—</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+    <span class="dot">•</span>
+    <span><a href="./tips.html">Tips</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const valueEl = document.getElementById('value');
+      const fromEl = document.getElementById('from');
+      const toEl = document.getElementById('to');
+      const resultEl = document.getElementById('result');
+      document.getElementById('convertBtn').addEventListener('click', () => {
+        const v = Number(valueEl.value);
+        const from = fromEl.value;
+        const to = toEl.value;
+
+        if (!Number.isFinite(v)) {
+          resultEl.textContent = 'Invalid input';
+          return;
+        }
+
+        let out = NaN;
+        if (from === 'c' && to === 'f') out = (v * 9) / 5 + 32;
+        if (from === 'f' && to === 'c') out = ((v - 32) * 5) / 9;
+        if (from === to) out = v;
+
+        resultEl.textContent = `${out}`;
+      });
+
+      // initial
+      document.getElementById('convertBtn').click();
+      document.getElementById('year').textContent = new Date().getFullYear();
+    })();
+  </script>
+</body>
+</html>
+

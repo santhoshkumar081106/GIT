@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator Galaxy - About</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link">Home</a>
+      <a href="./calculator.html" class="nav-link">Calculator</a>
+      <a href="./history.html" class="nav-link">History</a>
+      <a href="./converter.html" class="nav-link">Converter</a>
+      <a href="./tips.html" class="nav-link">Tips</a>
+      <a href="./about.html" class="nav-link is-active">About</a>
+      <a href="./contact.html" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>About</h1>
+      <p class="muted">
+        Calculator Galaxy is a simple multi-page HTML/CSS/JS project designed specifically for Git practice.
+      </p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h2>What it demonstrates</h2>
+          <ul class="bullets">
+            <li>Multi-page navigation</li>
+            <li>Shared JS utilities</li>
+            <li>Keyboard support</li>
+            <li>Async simulated loading</li>
+            <li>History persistence with <code>localStorage</code></li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h2>How to run</h2>
+          <ol class="bullets">
+            <li>Open <code>index.html</code> in your browser.</li>
+            <li>Use the calculator, then check <strong>History</strong>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+    <span class="dot">•</span>
+    <span><a href="./contact.html">Contact</a></span>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+

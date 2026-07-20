@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator Galaxy - Calculator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-title">Calculator Galaxy</div>
+        <div class="brand-subtitle">7-page Git practice project</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="./index.html" class="nav-link">Home</a>
+      <a href="./calculator.html" class="nav-link is-active">Calculator</a>
+      <a href="./history.html" class="nav-link">History</a>
+      <a href="./converter.html" class="nav-link">Converter</a>
+      <a href="./tips.html" class="nav-link">Tips</a>
+      <a href="./about.html" class="nav-link">About</a>
+      <a href="./contact.html" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>Calculator</h1>
+      <p class="muted">Keyboard-friendly. Type numbers and operators. Press <kbd>Enter</kbd> for equals.</p>
+
+      <div class="calc" role="application" aria-label="Calculator">
+        <output class="calc-display" id="display" aria-live="polite">0</output>
+        <div class="calc-subdisplay" id="subdisplay" aria-live="polite"></div>
+
+        <div class="calc-buttons" role="group" aria-label="Calculator buttons">
+          <button class="btn-cal btn-faint" data-action="clear">C</button>
+          <button class="btn-cal btn-faint" data-action="backspace">⌫</button>
+          <button class="btn-cal btn-faint" data-action="percent">%</button>
+          <button class="btn-cal btn-op" data-op="/">÷</button>
+
+          <button class="btn-cal" data-digit="7">7</button>
+          <button class="btn-cal" data-digit="8">8</button>
+          <button class="btn-cal" data-digit="9">9</button>
+          <button class="btn-cal btn-op" data-op="*">×</button>
+
+          <button class="btn-cal" data-digit="4">4</button>
+          <button class="btn-cal" data-digit="5">5</button>
+          <button class="btn-cal" data-digit="6">6</button>
+          <button class="btn-cal btn-op" data-op="-">−</button>
+
+          <button class="btn-cal" data-digit="1">1</button>
+          <button class="btn-cal" data-digit="2">2</button>
+          <button class="btn-cal" data-digit="3">3</button>
+          <button class="btn-cal btn-op" data-op="+">+</button>
+
+          <button class="btn-cal btn-wide" data-action="square">x²</button>
+          <button class="btn-cal" data-digit="0">0</button>
+          <button class="btn-cal" data-digit="." data-digit-dot="true">.</button>
+          <button class="btn-cal btn-op" data-action="sqrt">√</button>
+
+          <button class="btn-cal btn-eq btn-wide" data-action="equals">=</button>
+        </div>
+
+        <div class="calc-help">
+          <div class="pill">AC / C</div>
+          <div class="pill">Backspace</div>
+          <div class="pill">Enter =</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Calculator Galaxy</span>
+    <span class="dot">•</span>
+    <span><a href="./history.html">History</a> autosaves your results</span>
+  </footer>
+
+  <script src="./scripts/app.js"></script>
+  <script>
+    // Calculator controller
+    (function () {
+      const display = document.getElementById('display');
+      const subdisplay = document.getElementById('subdisplay');
+
+      const btns = document.querySelector('.calc-buttons');
+      let current = '0';
+      let pendingOp = null; // '+','-','*','/'
+      let pendingValue = null;
+      let lastAction = null; // helps with repeating equals
+
+      function setDisplay(val) {
+        display.textContent = val;
+      }
+
+      function setSub(t) {
+        subdisplay.textContent = t || '';
+      }
+
+      function toNumber(s) {
+        const n = Number(s);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function clearAll() {
+        current = '0';
+        pendingOp = null;
+        pendingValue = null;
+        lastAction = null;
+        setDisplay('0');
+        setSub('');
+      }
+
+      function backspace() {
+        if (current.length <= 1) {
+          current = '0';
+        } else {
+          current = current.slice(0, -1);
+        }
+        setDisplay(current);
+        setSub('');
+        lastAction = 'backspace';
+      }
+
+      function appendDigit(d) {
+        if (lastAction === 'equals') {
+          // start new chain
+          current = '0';
+          pendingOp = null;
+          pendingValue = null;
+        }
+        if (d === '.') {
+          if (current.includes('.')) return;
+          current = current + '.';
+        } else {
+          if (current === '0') current = d;
+          else current = current + d;
+        }
+        setDisplay(current);
+        lastAction = 'digit';
+      }
+
+      function applyUnary(kind) {
+        const a = toNumber(current);
+        let res = NaN;
+        let label = '';
+        if (kind === 'sqrt') {
+          res = a < 0 ? NaN : Math.sqrt(a);
+          label = '√';
+        } else if (kind === 'square') {
+          res = a * a;
+          label = 'x²';
+        }
+        const out = app.formatNumber(res);
+        setDisplay(out);
+        current = out;
+        setSub(label ? `${label}(${app.formatNumber(a)})` : '');
+        lastAction = kind;
+      }
+
+      function chooseOp(op) {
+        const a = toNumber(current);
+        if (pendingOp && pendingValue !== null && lastAction !== 'op') {
+          const res = app.compute(pendingValue, a, pendingOp);
+          const out = app.formatNumber(res);
+          current = out;
+          pendingValue = res;
+        } else {
+          pendingValue = a;
+        }
+        pendingOp = op;
+        setSub(`${app.formatNumber(pendingValue)} ${opSymbol(op)} …`);
+        lastAction = 'op';
+      }
+
+      function opSymbol(op) {
+        switch (op) {
+          case '+': return '+';
+          case '-': return '−';
+          case '*': return '×';
+          case '/': return '÷';
+          default: return op;
+        }
+      }
+
+      function percent() {
+        // Percent behavior: interpret as (current / 100) * pendingValue if op pending; otherwise divide by 100.
+        const a = toNumber(current);
+        let res;
+        if (pendingOp && pendingValue !== null) {
+          res = (a / 100) * pendingValue;
+          setSub(`${app.formatNumber(a)}% of ${app.formatNumber(pendingValue)}`);
+        } else {
+          res = a / 100;
+          setSub(`${app.formatNumber(a)}%`);
+        }
+        const out = app.formatNumber(res);
+        current = out;
+        setDisplay(out);
+        lastAction = 'percent';
+      }
+
+      function equals() {
+        if (!pendingOp || pendingValue === null) {
+          lastAction = 'equals';
+          return;
+        }
+        const b = toNumber(current);
+        const res = app.compute(pendingValue, b, pendingOp);
+        const out = app.formatNumber(res);
+
+        // Persist history
+        const record = {
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+          at: new Date().toISOString(),
+          a: app.formatNumber(pendingValue),
+          op: pendingOp,
+          b: app.formatNumber(b),
+          result: out,
+        };
+        app.pushHistory(record);
+
+        setDisplay(out);
+        setSub(`${record.a} ${opSymbol(pendingOp)} ${record.b} =`);
+
+        // Prepare for possible repeated equals
+        current = out;
+        pendingValue = res;
+        lastAction = 'equals';
+      }
+
+      // Click handling
+      btns.addEventListener('click', (e) => {
+        const t = e.target;
+        if (!(t instanceof HTMLElement)) return;
+
+        const digit = t.getAttribute('data-digit');
+        const op = t.getAttribute('data-op');
+        const action = t.getAttribute('data-action');
+
+        if (digit !== null) return appendDigit(digit);
+        if (op) return chooseOp(op);
+
+        switch (action) {
+          case 'clear': return clearAll();
+          case 'backspace': return backspace();
+          case 'percent': return percent();
+          case 'square': return applyUnary('square');
+          case 'sqrt': return applyUnary('sqrt');
+          case 'equals': return equals();
+          default: return;
+        }
+      });
+
+      // Keyboard support
+      window.addEventListener('keydown', (e) => {
+        const key = e.key;
+
+        if (/^[0-9]$/.test(key)) return appendDigit(key);
+        if (key === '.') return appendDigit('.');
+        if (key === 'Backspace') { e.preventDefault(); return backspace(); }
+        if (key === 'Escape') return clearAll();
+        if (key === 'Enter' || key === '=') { e.preventDefault(); return equals(); }
+        if (key === '+') return chooseOp('+');
+        if (key === '-') return chooseOp('-');
+        if (key === '*' || key === 'x' || key === 'X') return chooseOp('*');
+        if (key === '/') return chooseOp('/');
+        if (key === '%') return percent();
+      });
+
+      // Async simulated ready message
+      (async function init() {
+        setSub('Loading calculator…');
+        await app.sleep(350);
+        setSub('Ready');
+      })();
+
+      document.getElementById('year').textContent = new Date().getFullYear();
+      setDisplay('0');
+    })();
+  </script>
+</body>
+</html>
+
